@@ -1,1 +1,68 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صانع ستوريات سناب</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#0f0f0f;color:#fff;padding:15px}
+h1{text-align:center;font-size:22px}h1 span{color:#FFFC00}
+.card{background:#1c1c1c;padding:15px;border-radius:16px;margin-bottom:15px}
+input{width:100%;padding:12px;border-radius:10px;border:0;margin:8px 0;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+.btn-yellow{background:#FFFC00;color:#000}
+.btn-green{background:#00ff88;color:#000;margin-top:8px}
+.colors{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.color{width:45px;height:45px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.color.active{border-color:#fff}
+#preview{width:100%;max-width:300px;aspect-ratio:9/16;margin:10px auto;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(180deg,#ff0055,#ffcc00);display:flex;align-items:center;justify-content:center;text-align:center}
+#preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#previewText{position:relative;z-index:2;font-size:28px;font-weight:bold;padding:20px;text-shadow:0 2px 10px #000;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.story{background:#222;border-radius:14px;padding:8px;text-align:center}
+.story img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px}
+.story button{padding:8px;font-size:14px;margin-top:6px}
+.del{background:#ff3b30;color:#fff}
+</style>
+</head>
+<body>
+<h1>صانع ستوريات <span>سناب</span> 📸</h1>
+<p style="text-align:center;color:#aaa">جهز 10 ستوريات واحفظها وانشرها أي وقت</p>
+<div class="card">
+<b>1. ارفع صورة (اختياري)</b>
+<input type="file" id="imgInput" accept="image/*">
+<b>2. اكتب نص الستوري</b>
+<input type="text" id="txt" placeholder="مثال: يوم جديد 🔥" value="يوم جديد 🔥">
+<b>3. اختر خلفية</b>
+<div class="colors" id="colors"></div>
+<div id="preview"><div id="previewText">يوم جديد 🔥</div></div>
+<button class="btn-yellow" onclick="addStory()">+ أضف للستوريات</button>
+<button class="btn-green" onclick="downloadCurrent()">تحميل هذا الستوري 📥</button>
+</div>
+<div class="card">
+<b>ستورياتي الجاهزة (<span id="count">0</span>/10)</b>
+<div class="grid" id="list"></div>
+<button onclick="clearAll()" style="background:#333;color:#fff;margin-top:10px">مسح الكل</button>
+</div>
+<canvas id="canvas" width="1080" height="1920" style="display:none"></canvas>
+<script>
+const gradients=[["#ff0055","#ffcc00"],["#000000","#333333"],["#00c6ff","#0072ff"],["#7b00ff","#ff00aa"],["#00ff88","#00bfff"],["#ff6a00","#ff00c8"],["#111111","#ff0000"],["#25D366","#075E54"],["#FFFC00","#FF8A00"],["#8e2de2","#4a00e0"]];
+let sel=0,imgData=null;
+const colorsDiv=document.getElementById('colors');
+gradients.forEach((g,i)=>{let d=document.createElement('div');d.className='color'+(i==0?' active':'');d.style.background=`linear-gradient(135deg,${g[0]},${g[1]})`;d.onclick=()=>{sel=i;document.querySelectorAll('.color').forEach(c=>c.classList.remove('active'));d.classList.add('active');updatePreview()};colorsDiv.appendChild(d);});
+function updatePreview(){let p=document.getElementById('preview');p.style.background=`linear-gradient(180deg,${gradients[sel][0]},${gradients[sel][1]})`;document.getElementById('previewText').innerText=document.getElementById('txt').value||' ';let old=p.querySelector('img');if(old)old.remove();if(imgData){let im=document.createElement('img');im.src=imgData;p.prepend(im);}}
+document.getElementById('txt').oninput=updatePreview;
+document.getElementById('imgInput').onchange=e=>{let r=new FileReader();r.onload=()=>{imgData=r.result;updatePreview()};r.readAsDataURL(e.target.files[0]);};
+let stories=JSON.parse(localStorage.getItem('snap_stories')||'[]');
+function save(){localStorage.setItem('snap_stories',JSON.stringify(stories));render();}
+function makeImage(text,bg,img,cb){let c=document.getElementById('canvas'),ctx=c.getContext('2d');let gr=ctx.createLinearGradient(0,0,0,1920);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);ctx.fillStyle=gr;ctx.fillRect(0,0,1080,1920);let drawText=()=>{ctx.fillStyle='white';ctx.font='bold 70px Arial';ctx.textAlign='center';ctx.shadowColor='black';ctx.shadowBlur=20;let lines=text.match(/.{1,18}/g)||[];let y=960-(lines.length*45);lines.forEach(l=>{ctx.fillText(l,540,y);y+=90});cb(c.toDataURL('image/png'));};if(img){let im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,1080,1920);drawText()};im.src=img}else drawText();}
+function addStory(){if(stories.length>=10){alert('وصلت 10 ستوريات');return;}let text=document.getElementById('txt').value||' ';makeImage(text,gradients[sel],imgData,(url)=>{stories.push({url,text});save();alert('تمت الإضافة ✅')});}
+function downloadCurrent(){makeImage(document.getElementById('txt').value||' ',gradients[sel],imgData,(url)=>{let a=document.createElement('a');a.href=url;a.download='story.png';a.click();});}
+function render(){document.getElementById('count').innerText=stories.length;let list=document.getElementById('list');list.innerHTML='';stories.forEach((s,i)=>{let d=document.createElement('div');d.className='story';d.innerHTML=`<img src="${s.url}"><b>${s.text}</b><button class="btn-green" onclick="dl(${i})">تحميل 📥</button><button class="del" onclick="del(${i})">حذف</button>`;list.appendChild(d);});}
+function dl(i){let a=document.createElement('a');a.href=stories[i].url;a.download='story-'+(i+1)+'.png';a.click();}
+function del(i){stories.splice(i,1);save();}
+function clearAll(){if(confirm('تمسح الكل؟')){stories=[];save();}}
+updatePreview();render();
+</script>
+</body>
+</html>
