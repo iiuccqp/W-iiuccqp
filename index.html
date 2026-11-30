@@ -38,13 +38,13 @@ label{font-size:14px;color:#ccc}
 <button id="tabVid" onclick="setMode('video')">🎥 فيديو</button>
 </div>
 <b>1. ارفع <span id="upLabel">صورة</span></b>
-<input type="file" id="fileInput" accept="image/*">
+<input type="file" id="fileInput" accept="image/*" multiple>
 <label>اذا اخترت فيديو، خله قصير (أقل من 15 ثانية) عشان ينحفظ بسرعة</label>
 <b>2. اكتب نص الستوري</b>
-<input type="text" id="txt" placeholder="مثال: يوم جديد 🔥" value="يوم جديد 🔥">
+<input type="text" id="txt" placeholder="مثال:   🔥" value="  🔥">
 <b>3. اختر خلفية (للصورة فقط)</b>
 <div class="colors" id="colors"></div>
-<div id="preview"><div id="previewText">يوم جديد 🔥</div></div>
+<div id="preview"><div id="previewText">  🔥</div></div>
 <button class="btn-yellow" onclick="addStory()">+ أضف للستوريات</button>
 <button class="btn-green" onclick="downloadCurrent()">تحميل 📥</button>
 <button class="btn-share" onclick="shareCurrent()">مشاركة على سناب ↗️</button>
